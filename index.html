@@ -539,6 +539,11 @@ footer{margin-top:60px;text-align:center;color:var(--sub);font-size:13px;}
           <li><span class="badge">2</span> URL 填<b>完整地址</b>：<code>https://github.com/你的用户名/my-project.git</code>。<br>这个地址就是第 1 步建仓成功后复制的那一条。<b>没复制、或已经找不到了，现在就补：</b>浏览器打开这个仓库 → 点绿色 <b>Code</b> 按钮 → 弹窗顶部选 <b>HTTPS</b> → 点地址右侧的复制图标，再粘到这里。</li>
           <li><span class="badge">3</span> 点 <b>Add New/Save</b>，左侧列表出现 origin，再点「确定」。</li>
         </ol>
+        <p class="note" style="margin-top:8px">保存后若接连弹出两个询问，照下面点即可，都不影响后续 Push：</p>
+        <ol class="steps" style="margin-top:4px">
+          <li>「Do you want to fetch remote branches from the newly added remote?」→ 点<b>否(N)</b>。它只是问要不要立刻拉取远程分支列表，远程还是空仓库，没有可抓的内容。</li>
+          <li>「Disable tag fetching?（是否禁用标签抓取）」→ 点<b>是(Y)</b>。标签（tag）是版本记号，如 <code>v1.0</code>，本教程不打标签，禁用即可；抓不抓都不影响上传。</li>
+        </ol>
       </div></div>
       <div class="row why"><b class="tag">原因</b><div>origin 只是个别名，像通讯录联系人：以后推送只需说「传给 origin」，不用每次敲一长串网址。名字可以随便起，但业界习惯用 origin，教程和报错信息也都默认它。</div></div>
       <div class="row res"><b class="tag">结果</b><div>Remote 列表里保存了 origin → 完整网址的对应关系。Push 窗口的 Destination 下拉里就能选到 origin 了。</div></div>

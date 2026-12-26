@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TortoiseGit 上传本地项目到 GitHub · 手把手图文教程</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+:root{
+  --red:#e61e1e; --ink:#1f2937; --sub:#6b7280; --line:#e5e7eb;
+  --bg:#f7f8fa; --card:#ffffff; --green:#0f9d58; --blue:#2563eb;
+  --amber:#b45309; --amber-bg:#fffbeb; --green-bg:#f0fdf4; --blue-bg:#eff6ff;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Noto Sans SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.85;}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px 80px;}
+
+/* ===== 头部 ===== */
+header{background:linear-gradient(135deg,#111827 0%,#1f2937 60%,#374151 100%);color:#fff;padding:52px 20px 44px;}
+header .wrap{padding-bottom:0;}
+header h1{font-size:30px;font-weight:900;letter-spacing:1px;}
+header h1 em{color:#f87171;font-style:normal;}
+header p.sub{margin-top:10px;color:#d1d5db;font-size:15px;}
+header .tags{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;}
+header .tags span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 14px;font-size:13px;}
+
+/* ===== 导航 ===== */
+nav{position:sticky;top:0;z-index:50;background:#ffffffee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:10px 20px;}
+nav a{white-space:nowrap;text-decoration:none;color:var(--sub);font-size:13.5px;padding:5px 12px;border-radius:999px;}
+nav a:hover{background:#fee2e2;color:var(--red);}
+
+/* ===== 章节 ===== */
+section{margin-top:44px;}
+h2{font-size:23px;font-weight:900;display:flex;align-items:center;gap:12px;}
+h2 .no{flex:none;width:38px;height:38px;border-radius:10px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;}
+h2 .no.gray{background:#374151;}
+h3{font-size:17px;font-weight:700;margin:22px 0 8px;}
+p{margin:8px 0;}
+.lead{color:var(--sub);margin-top:6px;font-size:15px;}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px 26px;margin-top:16px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+
+/* 操作/原因/结果 三块 */
+.opr{display:grid;gap:10px;margin:14px 0;}
+.opr .row{display:flex;gap:12px;align-items:flex-start;border-radius:10px;padding:12px 16px;font-size:14.5px;}
+.opr .row b.tag{flex:none;font-size:13px;border-radius:6px;padding:1px 10px;margin-top:3px;color:#fff;}
+.opr .do{background:var(--blue-bg);} .opr .do b.tag{background:var(--blue);}
+.opr .why{background:var(--amber-bg);} .opr .why b.tag{background:var(--amber);}
+.opr .res{background:var(--green-bg);} .opr .res b.tag{background:var(--green);}
+
+ol.steps{margin:6px 0 6px 22px;}
+ol.steps li{margin:6px 0;}
+ul.dots{margin:6px 0 6px 22px;}
+ul.dots li{margin:5px 0;}
+
+code{background:#f3f4f6;border:1px solid var(--line);border-radius:5px;padding:1px 7px;font-family:Consolas,Menlo,monospace;font-size:.92em;color:#b91c1c;}
+pre{background:#111827;color:#e5e7eb;border-radius:10px;padding:14px 18px;overflow-x:auto;margin:10px 0;font-size:13.5px;line-height:1.7;}
+pre code{background:none;border:none;color:inherit;padding:0;}
+
+/* 图片 */
+figure{margin:18px 0;}
+figure img{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;display:block;cursor:zoom-in;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+figure.small img{max-width:560px;}
+figure.mid img{max-width:720px;}
+figcaption{font-size:13px;color:var(--sub);margin-top:8px;text-align:center;}
+figcaption b{color:var(--red);}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px;background:#fff;}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top;}
+th{background:#f3f4f6;font-weight:700;}
+td.c,th.c{text-align:center;}
+
+/* 提示条 */
+.tip{border-left:4px solid var(--green);background:var(--green-bg);border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0;font-size:14.5px;}
+.warn{border-left:4px solid var(--red);background:#fef2f2;border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0;font-size:14.5px;}
+.note{border-left:4px solid var(--amber);background:var(--amber-bg);border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0;font-size:14.5px;}
+
+/* 流程图 */
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:18px 0 6px;}
+.flow .f{background:#fff;border:2px solid var(--red);color:var(--red);font-weight:700;border-radius:10px;padding:8px 16px;font-size:14.5px;text-align:center;}
+.flow .f small{display:block;font-weight:400;color:var(--sub);font-size:12px;}
+.flow .arr{color:var(--red);font-weight:900;font-size:20px;}
+
+.badge{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;align-items:center;justify-content:center;font-size:13px;font-weight:700;vertical-align:-4px;margin:0 2px;}
+
+/* 支线知识点卡片（内联点开） */
+.side-links{margin:10px 0 4px;}
+.side-link{appearance:none;border:none;background:transparent;color:var(--blue);font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;padding:3px 12px 3px 0;text-decoration:underline dotted;text-underline-offset:3px;}
+.side-link::before{content:"▸ ";}
+.side-link:hover{color:var(--red);}
+.side-card{display:none;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:10px;background:#f8faff;padding:14px 18px;margin:10px 0;scroll-margin-top:56px;}
+.side-card.open{display:block;}
+.side-card h4{font-size:15px;font-weight:700;margin:0 0 8px;color:var(--ink);}
+.side-card table{margin:8px 0;}
+.side-card .card-close{margin-top:10px;}
+.side-card .card-close button{appearance:none;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 12px;font-family:inherit;font-size:13px;color:var(--sub);cursor:pointer;}
+.side-card .card-close button:hover{color:var(--red);border-color:var(--red);}
+
+/* 灯箱 */
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:99;cursor:zoom-out;padding:20px;}
+#lightbox img{max-width:96%;max-height:96%;border-radius:6px;}
+#lightbox.show{display:flex;}
+
+footer{margin-top:60px;text-align:center;color:var(--sub);font-size:13px;}
+@media (max-width:640px){ header h1{font-size:22px;} .card{padding:18px 16px;} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>把本地项目上传到 GitHub：<em>TortoiseGit</em> 手把手图文教程</h1>
+    <p class="sub">以操作为主线 · 先跑通基本功能 · 每一步都讲清「操作 → 原因 → 结果」 · 截图红框序号与正文一一对应</p>
+    <div class="tags">
+      <span>适用：Windows + TortoiseGit 图形界面</span>
+      <span>场景：本地文件夹（文本 / HTML / JS 等）首次上传</span>
+      <span>附赠：日常更新 + 常见坑 + GitHub Pages 上线</span>
+    </div>
+  </div>
+</header>
+
+<nav><div class="wrap">
+  <a href="#s0">开始前</a><a href="#s1">① 建空仓库</a><a href="#s2">② 初始化</a><a href="#s3">③ 身份</a><a href="#s4">④ Commit</a><a href="#s5">⑤ Remote</a><a href="#s6">⑥ Push</a><a href="#s7">⑦ 验证</a><a href="#s8">日常更新</a><a href="#s9">常见坑</a><a href="#s10">Pages 上线</a><a href="#s11">速查表</a>
+</div></nav>
+
+<div class="wrap">
+
+<!-- ===== 视图：开始前 ===== -->
+<section id="s0">
+  <h2><span class="no gray">0</span>开始前：3 分钟把几个词说明白</h2>
+  <p class="lead">不用背术语，先看懂它们各自管什么，后面每一步就都知道自己在干什么了。</p>
+  <div class="card">
+    <table>
+      <tr><th style="width:130px">名词</th><th>一句话解释</th><th>打个比方</th></tr>
+      <tr><td><b>Git</b></td><td>装在你电脑里的版本管理工具，负责记录文件的每一次变化</td><td>一位「档案管理员」</td></tr>
+      <tr><td><b>TortoiseGit</b></td><td>Git 的图形界面外壳，把命令变成右键菜单和窗口</td><td>管理员的「按钮操作台」</td></tr>
+      <tr><td><b>GitHub</b></td><td>网上的仓库托管平台，存放你推送上去的项目</td><td>云端「档案库」</td></tr>
+      <tr><td><b>仓库 (Repository)</b></td><td>一个项目的版本档案库：本地一份，GitHub 一份</td><td>本地档案柜 + 云端档案柜</td></tr>
+      <tr><td><b>Commit（提交）</b></td><td>把当前勾选的文件<b>完整地存档一份</b>——是全量存档，不是只存一部分；<b>只发生在本地</b></td><td>把整套资料复印装订，放进本地档案柜</td></tr>
+      <tr><td><b>Push（推送）</b></td><td>把 Commit 存好的档<b>原样上传</b>到 GitHub，存什么传什么、不多不少，<b>这才真正上网</b>；未 Commit 的改动不会上传</td><td>把本地档案柜里的存档同步到云端档案库</td></tr>
+      <tr><td><b>origin</b></td><td>给远程仓库地址起的<b>别名</b>，习惯叫 origin，可以改</td><td>通讯录里的联系人名字</td></tr>
+      <tr><td><b>master / main</b></td><td>分支名：TortoiseGit 本地默认叫 <code>master</code>，GitHub 默认叫 <code>main</code>，推送时对应起来即可</td><td>两个档案柜的「主册」，名字不同没关系</td></tr>
+    </table>
+    <div class="tip"><b>核心结论：</b>Commit 和 Push 是两件事——Commit 只在本地存档，Push 才把存档传上 GitHub。整个教程就是围绕「先本地存档，再联网上传」展开的。</div>
+
+    <p class="lead">本教程先跑通 GitHub 这条最短路径。个别背景知识收在下面的支线卡片里，不影响照做，想深究再点开：</p>
+    <div class="side-links">
+      <button class="side-link" data-card="card-relate">Git 和 GitHub 是什么关系？没有 GitHub 行不行？</button>
+      <button class="side-link" data-card="card-platform">除了 GitHub，还有哪些平台可以选？</button>
+    </div>
+    <div class="side-card" id="card-relate">
+      <h4>Git 和 GitHub 是什么关系？没有 GitHub 行不行？</h4>
+      <table>
+        <tr><th style="width:150px">对比项</th><th>只用 Git（不连 GitHub）</th><th>加上 GitHub 之后</th></tr>
+        <tr><td><b>本质</b></td><td>Git 是<b>装在你电脑里的软件</b>，负责记录文件的每一次变化、管理版本</td><td>GitHub 是<b>网上的托管平台</b>，负责把项目存到云端、方便存放和分享</td></tr>
+        <tr><td><b>能不能独立工作</b></td><td><b>能。</b>不联网也可以：初始化、存档、查历史、退回旧版本，全部在本机完成</td><td>在本地版本管理之外，多了远程一份存档</td></tr>
+        <tr><td><b>多出什么</b></td><td>只在这一台电脑上，换电脑、换设备就拿不到历史</td><td>异地备份、多台电脑之间同步、把项目发给别人看、多人协作，还能借 Pages 发布成网页</td></tr>
+      </table>
+      <p><b>一句话关系：</b>Git 是「管版本的人」，GitHub 是「存项目的云端柜子」；Push 就是把本地存档送到这个柜子里。</p>
+      <div class="card-close"><button type="button">收起卡片</button></div>
+    </div>
+    <div class="side-card" id="card-platform">
+      <h4>除了 GitHub，Git 还能配合哪些平台？各家地位如何？</h4>
+      <p class="lead">Git 本身不绑定任何网站，下面这些平台都能托管 Git 仓库；换平台只换「云端柜子」，本地这套存档、推送用法不变。</p>
+      <table>
+        <tr><th style="width:150px">平台</th><th style="width:230px">江湖地位</th><th>特点与适合谁</th></tr>
+        <tr><td><b>GitHub</b></td><td>全球代码托管的「主场」，生态最广、开源项目最集中，事实上的行业标准；微软旗下</td><td>公开开源项目、找开源代码、对接外部协作者，首选这里；<b>本教程用的就是它</b></td></tr>
+        <tr><td><b>GitLab</b></td><td>企业级一体化 DevOps 平台，可私有化部署到自己的服务器，流水线（CI/CD）能力强；独立上市公司</td><td>中大型团队、数据要留在单位内网、需要自己掌控服务器的场景</td></tr>
+        <tr><td><b>Bitbucket</b></td><td>Atlassian 旗下，和 Jira、Confluence 衔接最紧；规模上被 GitHub、GitLab 挤压，偏企业协作</td><td>已经在用 Atlassian 工具链（Jira 等）的团队</td></tr>
+        <tr><td><b>Gitee（码云）</b></td><td>国内头部托管平台（开源中国出品），国内访问速度快；国际开源影响力不及 GitHub</td><td>国内网络环境、不便直连 GitHub 的项目和国内团队</td></tr>
+        <tr><td><b>Coding / 腾讯云效</b></td><td>国内一站式研发平台，代码托管、项目管理、流水线打包在一起</td><td>国内团队协作、需要配套项目管理工具的场景</td></tr>
+        <tr><td><b>Gitea / 自建服务器</b></td><td>轻量开源自托管，仓库放在自己掌控的服务器上，不经过任何商业网站</td><td>想完全自主、数据不出内网、想零成本自建仓库的场景</td></tr>
+      </table>
+      <p><b>两点提醒：</b>① 这些平台上的操作流程与本教程基本一致——<b>建空仓库 → 本地初始化 → 登记远程地址 → Push</b>，差别只在网页界面、默认分支名和建仓选项；② 「地位高」不等于一定适合自己，选型主要看团队生态、网络环境和是否需要私有化。本教程只走 GitHub，其余平台仅作了解。</p>
+      <h4 style="margin-top:14px">按场景怎么选？三条线索对号入座</h4>
+      <p class="lead">先问三句：① 项目是公开分享，还是私有协作？② 直连 GitHub 顺不顺？③ 代码能不能放公网、要不要私有化？再对照下表选倾向。</p>
+      <table>
+        <tr><th style="width:230px">场景</th><th>倾向选择</th></tr>
+        <tr><td>个人学习、公开项目，希望被搜到、被看到</td><td><b>GitHub</b>：公开项目主场，生态和曝光最好</td></tr>
+        <tr><td>个人或团队在国内，直连 GitHub 慢、不稳定</td><td><b>Gitee（码云）</b>：国内访问快，日常协作够用</td></tr>
+        <tr><td>企业 / 单位内网，代码不能出网、要私有化部署</td><td><b>GitLab 自建</b> 或 <b>Gitea 自建服务器</b>：仓库放在自己掌控的机器上</td></tr>
+        <tr><td>团队已经在用 Jira、Confluence</td><td><b>Bitbucket</b>：与 Atlassian 工具链衔接最紧</td></tr>
+        <tr><td>国内团队，还要配套项目管理、流水线</td><td><b>Coding / 腾讯云效</b>：托管 + 管理 + 流水线一体</td></tr>
+        <tr><td>拿不准，或单位已有统一规定</td><td>优先按单位 / 团队既有规范；个人练手直接用 <b>GitHub</b> 即可</td></tr>
+      </table>
+      <div class="card-close"><button type="button">收起卡片</button></div>
+    </div>
+
+    <h3>全程路线图（共 6 步跑通）</h3>
+    <div class="flow">
+      <div class="f">GitHub 建空仓库<small>第 1 步</small></div><div class="arr">→</div>
+      <div class="f">本地初始化<small>第 2 步</small></div><div class="arr">→</div>
+      <div class="f">Commit 存档<small>第 3–4 步</small></div><div class="arr">→</div>
+      <div class="f">配置 origin<small>第 5 步</small></div><div class="arr">→</div>
+      <div class="f">Push 上传<small>第 6 步</small></div><div class="arr">→</div>
+      <div class="f">网页验证<small>第 7 步</small></div>
+    </div>
+    <p class="lead" style="text-align:center">前提：已安装 Git for Windows 和 TortoiseGit，并注册好 GitHub 账号。</p>
+  </div>
+</section>
+
+<!-- ===== 视图：第1步 ===== -->
+<section id="s1">
+  <h2><span class="no">1</span>在 GitHub 上建一个「空仓库」</h2>
+  <div class="card">
+    <div class="opr">
+      <div class="row do"><b class="tag">操作</b><div>
+        <ol class="steps">
+          <li>浏览器登录 GitHub，点右上角 <code>+</code> → <b>New repository</b>。</li>
+          <li>Repository name 里 net 仓库名（建议英文，如 <code>my-project</code>）。</li>
+          <li>选 <b>Public</b>（公开）或 Private（私有）均可。</li>
+          <li><b>下面三个勾一个都不勾</b>：Add a README file、Add .gitignore、Choose a license，全部留空。<span class="side-links" style="display:inline"><button class="side-link" data-card="card-checkboxes">这三个勾选框分别是什么？</button></span></li>
+          <li>点 <b>Create repository</b>。建好后页面顶部有一块 <b>Quick setup</b>，确认标签停在 <b>HTTPS</b>，它下面那一行就是完整地址，形如<br><code>https://github.com/你的用户名/my-project.git</code>，点这一行右侧的<b>复制图标</b>复制下来，第 5 步要用。</li>
+          <li>万一把页面关了：进仓库主页，点绿色 <b>Code</b> 按钮 → 弹窗里选 <b>HTTPS</b>，同一个地址就在里面，右侧也有复制图标。两处给的是同一个网址，复制哪次都一样。</li>
+        </ol>
+      </div></div>
+      <div class="row why"><b class="tag">原因</b><div>为什么必须「空」？只要勾了 README 等任何一项，GitHub 就会替你生成一次提交。这样远程仓库有了自己的历史，而你本地马上也要建历史——两边历史「毫无亲缘关系」，之后合并会报 <code>refusing to merge unrelated histories</code>，平添一堆冲突。<b>空仓库 = 远程零历史，本地推什么就是什么，最干净。</b></div></div>
+      <div class="row res"><b class="tag">结果</b><div>看到一个只有设置引导、没有任何文件的仓库页面，地址栏是 <code>https://github.com/你的用户名/my-project</code>。</div></div>
+    </div>
+    <figure>
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/V0aIbZmbpogqIgxhNGvcpzNinLh" alt="建仓成功后的 Quick setup 页面示意">
+      <figcaption>建仓成功后页面顶部长这样：<b>① 这一行就是完整地址</b>（标签在 HTTPS 上）→ <b>② 点右侧复制图标</b>。示意图：按 GitHub 页面结构绘制，非真实截图</figcaption>
+    </figure>
+    <div class="warn"><b>避坑：</b>如果仓库里已经有旧文件、旧历史（比如以前从网页拖拽上传过），最省事的做法是删掉旧仓库重建空仓库，而不是硬合并两段无关历史。</div>
+    <div class="side-card" id="card-checkboxes">
+      <h4>三个勾选框分别是什么？勾了会怎样？</h4>
+      <table>
+        <tr><th style="width:190px">勾选框</th><th>作用</th></tr>
+        <tr><td><b>Add a README file</b></td><td>生成一份 README.md 项目说明文件，仓库主页默认展示它的内容（简介、用法、截图等）。</td></tr>
+        <tr><td><b>Add .gitignore</b></td><td>生成一份 .gitignore 名单文件，列出哪些文件/文件夹不交给 Git 管理（临时文件、依赖包、密钥等）。</td></tr>
+        <tr><td><b>Choose a license</b></td><td>选一份开源许可证，声明别人能以什么方式使用、转发你的代码。</td></tr>
+      </table>
+      <p><b>勾了会怎样？</b>远程仓库会凭空多出一条 GitHub 代你生成的提交（为什么这会出问题，见主线「原因」那一行）。三个都不勾，就是为了让远程保持零历史。等项目跑通后想补这些文件，随时在本地加好再 Commit → Push 即可。</p>
+      <div class="card-close"><button type="button">收起卡片</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 视图：第2步 ===== -->
+<section id="s2">
+  <h2><span class="no">2</span>把本地文件夹变成 Git 仓库（初始化）</h2>
+  <p class="lead">你的项目现在只是一个普通文件夹。初始化就是告诉 Git：「请开始记录这个文件夹的变化」。</p>
+  <div class="card">
+    <figure>
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DEsqbzZ5goFrRCxpjKgc8eiqnag" alt="本地项目文件夹">
+      <figcaption>示例项目文件夹：HTML、JS、vendor 资源等，全是普通文件，此时 Git 还完全不认识它们</figcaption>
+    </figure>
+    <div class="opr">
+      <div class="row do"><b class="tag">操作</b><div>
+        <ol class="steps">
+          <li>打开项目文件夹，在<b>文件夹内空白处</b>右键（Win11 需先点「显示更多选项」）。</li>
+          <li>点 <b>Git Create repository here...</b>（下图红框处，红色箭头已指出）。</li>
+        </ol>
+      </div></div>
+    </div>
+    <figure>
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LPIWbUrGKoIqz2xAdfkc2P1En5m" alt="右键菜单 Git Create repository here">
+      <figcaption>右键菜单：点红框里的 <b>Git Create repository here...</b>，不要点成 Git Clone（那是「下载别人的仓库」）</figcaption>
+    </figure>
+    <div class="opr">
+      <div class="row do"><b class="tag">操作</b><div>弹出 Git Init 窗口：<span class="badge">1</span> <b>Make it Bare 保持不勾选</b>；<span class="badge">2</span> 直接点 <b>OK</b>。</div></div>
+      <div class="row why"><b class="tag">原因</b><div>Bare（裸仓库）是给「服务器」用的、没有工作文件的仓库。你要在这个文件夹里继续写文件、改文件，所以必须保持不勾选，用普通仓库。<span class="side-links" style="display:inline"><button class="side-link" data-card="card-bare">Bare（裸仓库）到底是什么？</button></span></div></div>
+      <div class="row res"><b class="tag">结果</b><div>提示初始化成功。文件夹里多出一个隐藏的 <code>.git</code> 子文件夹——它就是本地的「版本档案库」，<b>不要手动删改它</b>。此后右键菜单会多出 Git Commit、TortoiseGit 等选项。<span class="side-links" style="display:inline"><button class="side-link" data-card="card-git">.git 是什么？删了会怎样？</button></span></div></div>
+    </div>
+    <div class="side-card" id="card-bare">
+      <h4>普通仓库和 Bare（裸仓库）有什么区别？</h4>
+      <p><b>先分清两样东西：</b>一个普通仓库里其实装着两套内容——<b>工作文件</b>就是你平时看得见、双击打开、能编辑保存的项目文件（HTML、JS、图片等）；<b>版本档案</b>是藏在隐藏 <code>.git</code> 文件夹里的历次提交记录。下面这张表就是围绕这两套内容来对比。</p>
+      <table>
+        <tr><th style="width:150px">对比项</th><th>普通仓库（不勾 Bare）</th><th>裸仓库（勾选 Bare）</th></tr>
+        <tr><td><b>工作文件</b></td><td>有一份可以直接打开、编辑、保存的文件</td><td>没有工作文件，只存放 <code>.git</code> 里的版本数据</td></tr>
+        <tr><td><b>用途</b></td><td>日常写代码、改文件的本机文件夹</td><td>放在服务器上，供多人 Push / Pull 的中转中枢</td></tr>
+        <tr><td><b>什么时候选</b></td><td><b>个人本地项目永远选这个</b></td><td>只有自建中央服务器、让团队往上面推代码时才建裸仓库</td></tr>
+      </table>
+      <p>补充一个后果：真勾了 Bare 也能初始化成功，但文件夹里不会出现可编辑的工作文件，只剩一堆版本数据——对着它写 HTML 无从下手，只能删干净重来。</p>
+      <div class="card-close"><button type="button">收起卡片</button></div>
+    </div>
+    <div class="side-card" id="card-git">
+      <h4>.git 文件夹是什么？误删会发生什么？</h4>
+      <ul class="dots">
+        <li><b>本地历史全部消失：</b>历次提交、版本记录、日志和旧版本回退都找不回来了。</li>
+        <li><b>和 GitHub 的对应关系被清掉：</b>这个文件夹“记得”自己该传到哪个 GitHub 仓库的信息会丢失，需要重新登记（这部分信息在第 5 步会细讲，里面叫 origin 地址、分支跟踪关系）。同时右键的 Git / TortoiseGit 菜单也会消失，文件夹变回普通文件夹。</li>
+        <li><b>工作文件不受影响：</b>你写的 HTML、JS、文本等文件都在 <code>.git</code> 外面，一个都不会少——丢的是「版本档案」，不是文件本身。</li>
+        <li><b>怎么补救：</b>本地已删的历史在文件夹里无法找回。若 GitHub 上已有存档，重新走一遍初始化和登记步骤，就能把远程存档拉回本地；也可以直接从 GitHub 重新下载（克隆）仓库。从没推送到 GitHub 的历史则彻底丢失。</li>
+      </ul>
+      <p>小提醒：Git 或 TortoiseGit 窗口开着时，<code>.git</code> 里部分文件被占用，可能删不干净，要先关掉相关程序再操作。</p>
+      <div class="card-close"><button type="button">收起卡片</button></div>
+    </div>
+    <figure>
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Zgg4bvwKCoWwwyxVcWHcGf24nHc" alt="Git Init 窗口">
+      <figcaption>Git Init 窗口：<b>① Make it Bare 不勾选</b> → <b>② 点 OK</b></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ===== 视图：第3步 ===== -->
+<section id="s3">
+  <h2><span class="no">3</span>配置提交身份（已配置过可跳过）</h2>
+  <p class="lead">每次 Commit 都要署名「谁提交的」。这一步只需做一次，以后所有项目通用。</p>
+  <div class="card">
+    <div class="opr">
+      <div class="row do"><b class="tag">操作</b><div>
+        <ol class="steps">
+          <li>右键 → <b>TortoiseGit → Settings</b>，左侧选 <b>Git</b>。</li>
+          <li><span class="badge">1</span> 上方 Config source 选 <b>Global</b>（全局，对本机所有仓库生效）。<span class="side-links" style="display:inline"><button class="side-link" data-card="card-config">四个选项分别做什么？</button></span></li>
+          <li><span class="badge">2</span> 在 User Info 里 net：<b>Name</b>（如你的 GitHub 用户名）、<b>Email</b>（建议用 GitHub 绑定的邮箱）。<span class="side-links" style="display:inline"><button class="side-link" data-card="card-credential">Git 和 GitHub 的账号密码分别在哪？</button></span></li>
+          <li>Signing key ID 留空即可，点「确定」。<span class="side-links" style="display:inline"><button class="side-link" data-card="card-signkey">Signing key 是什么？为什么留空？</button></span></li>
+        </ol>
+      </div></div>
+      <div class="row why"><b class="tag">原因</b><div>Git 要求每次提交记录作者。这一步只填署名（Name、Email），<b>不设任何密码</b>；选 Global 一次配好，就不用每个项目重复填；邮箱必须用 GitHub 账号里已验证的那个，否则这次提交挂不到你头上，头像和贡献统计都算不到。</div></div>
+      <div class="row res"><b class="tag">结果</b><div>之后每次 Commit 窗口的作者栏自动显示你填的 <code>名字 &lt;邮箱&gt;</code>，不再弹「请先配置身份」的提示。</div></div>
+    </div>
+    <div class="side-card" id="card-signkey">
+      <h4>Signing key 是什么？为什么留空？</h4>
+      <ul class="dots">
+        <li><b>Signing key（提交签名）</b>：用一对密钥给每次 Commit 加上签名，GitHub 可据此验证「这个提交确实是本人发的」，提交旁会显示绿色 <b>Verified</b> 标记，防止别人冒名提交。</li>
+        <li><b>个人练手、单人项目不需要</b>，Signing key ID 留空即可；团队协作、公开开源项目需要防冒名时，再去配置 GPG 或 SSH 签名。</li>
+      </ul>
+      <p><b>补充：邮箱去哪对、名字要不要紧？</b>去 GitHub 的 <b>Settings → Emails</b>，看哪个邮箱后面标着 <b>Verified</b>，就填那个（没有就先把邮箱验证掉）。Name 只是提交记录里显示的署名，把它写得和 GitHub 用户名不一致也不影响归属。</p>
+      <div class="card-close"><button type="button">收起卡片</button></div>
+    </div>
+    <div class="side-card" id="card-credential">
+      <h4>身份、凭证与 Token：分别在哪、怎么用？</h4>
+      <p>这是<b>两套不同的东西</b>，先别混在一起：本地 Git 只负责署名，<b>本身没有密码</b>；GitHub 那边是登录凭证，用来证明你有权往仓库传文件。</p>
+      <table>
+        <tr><th style="width:120px"></th><th>本地 Git 身份（署名）</th><th>GitHub 登录凭证</th></tr>
+        <tr><td><b>是什么</b></td><td>Name、Email，只写在每条提交记录上，标明「这条是谁提交的」</td><td>你登录 GitHub 网站的账号，用来证明「我有权往这个仓库传文件」</td></tr>
+        <tr><td><b>有没有密码</b></td><td><b>没有密码</b>：Git 不保存任何登录口令，填什么名字邮箱都行，只要不冒充别人</td><td>首次 Push 走浏览器授权，不是在弹窗里输网站密码；授权拿到的凭证由本机保管</td></tr>
+        <tr><td><b>在哪配 / 在哪看</b></td><td>第 3 步：TortoiseGit → Settings → Git → Global，User Info 里填 Name、Email</td><td>第 6 步首次 Push，弹窗点 <b>Sign in with your browser</b>，在浏览器里登录 GitHub 并授权，凭证就留在本机</td></tr>
+        <tr><td><b>在哪查看 / 清除</b></td><td>同上 Settings → Git 里直接改</td><td>控制面板 → 用户账户 → 凭据管理器 → Windows 凭据（也可在开始菜单直接搜「凭据管理器」），找 <code>git:https://github.com</code>；要换账号就在这里删掉，下次 Push 重新授权</td></tr>
+      </table>
+
+      <p><b>凭证里说的 Token 是什么？</b></p>
+      <p>Token 是 GitHub 授权成功后签发的一串字符，专门给 Git 客户端（TortoiseGit、命令行）对接服务器时证明身份用：以后推送时凭它说明「是本人、有权传这个仓库」，不用把网站密码交给程序。它<b>不是密码</b>，边界如下：</p>
+      <ul class="dots">
+        <li>不能拿它登录 GitHub 网站；</li>
+        <li>仓库地址（<code>https://github.com/.../xxx.git</code>）只说明「传到哪」，Token 说明「有没有资格传」，两回事；</li>
+        <li>里面不含你的网站密码，也反推不出密码；本教程走 HTTPS 授权，不是 SSH key。</li>
+      </ul>
+
+      <p><b>为什么客户端不能直接用网站密码？密码和 Token 差在哪？</b></p>
+      <p>把网站密码交给本地程序有三个麻烦：可能留在配置、日志、插件里；密码没法单独限权，一给就是全套；要收回只能改密码，一改自己网站登录也受影响。所以 GitHub 改为发一张专用凭证：</p>
+      <table>
+        <tr><th style="width:120px"></th><th>网站密码</th><th>Token</th></tr>
+        <tr><td><b>谁定的</b></td><td>注册时自己设，长期不变</td><td>授权时 GitHub 服务器签发，可以再发</td></tr>
+        <tr><td><b>能否登网站</b></td><td>能</td><td>不能，只用于客户端对接服务器</td></tr>
+        <tr><td><b>权限范围</b></td><td>账号全部权限</td><td>可限定只做某几件事（如读写仓库）</td></tr>
+        <tr><td><b>数量</b></td><td>一个账号一个</td><td>可以发多个，各自独立</td></tr>
+        <tr><td><b>是否含密码</b></td><td>本身就是密码</td><td>不含密码，也反推不出密码</td></tr>
+      </table>
+      <p>打个比方：密码是家门钥匙，Token 是专用门禁卡；卡不能开门（登网站），只能刷指定的门（传仓库），用完可单独收回。</p>
+
+      <p><b>Token 什么时候颁发？怎么传到客户端的？</b></p>
+      <table>
+        <tr><th style="width:150px">时点</th><th>动作</th><th>Token 状态</th></tr>
+        <tr><td>首次点 Push</td><td>本机还没凭证，被 GitHub 要求认证</td><td>还没签发</td></tr>
+        <tr><td>弹窗点 Sign in with your browser</td><td>调起浏览器，打开 GitHub 授权页</td><td>还没签发</td></tr>
+        <tr><td>网页登录并点 <b>Authorize</b></td><td>这一刻 GitHub 服务器生成 Token</td><td>此刻颁发</td></tr>
+        <tr><td>授权成功</td><td>Token 自动回传给本机 TortoiseGit，不经你手复制</td><td>回传客户端</td></tr>
+        <tr><td>回到客户端</td><td>写进凭据管理器，以后推送直接取</td><td>落盘保存</td></tr>
+      </table>
+      <ul class="dots">
+        <li>不是建仓库时发的，也不是装 Git 时发的；那一刻账号和 GitHub 还没发生认证关系。</li>
+        <li>浏览器网页登录<b>不读</b>凭据管理器：你登网站用账号密码，走浏览器自己那套；管理器里这条 <code>git:https://github.com</code> 只给本机 Git 推送用。</li>
+        <li>再次签发的情形：删掉管理器里这条、换电脑 / 换账号、或在网页上主动吊销过 Token；除此之外一直在本机，后续 Push 不再走浏览器。</li>
+      </ul>
+
+      <p><b>三套「存密码」别混在一起：</b></p>
+      <table>
+        <tr><th style="width:120px"></th><th>浏览器记住的网站密码</th><th>Git 存凭据管理器的 Token</th></tr>
+        <tr><td><b>存在哪</b></td><td>浏览器自己的密码库（浏览器设置里）</td><td>Windows 凭据管理器，条目 <code>git:https://github.com</code></td></tr>
+        <tr><td><b>谁在用</b></td><td>下次打开 GitHub 网页时自动填充</td><td>本机 TortoiseGit / 命令行推送时随请求发出</td></tr>
+      </table>
+      <p>两者互不相干，各存各的。</p>
+      <p><b>再看：网页密码 和 浏览器授权 有什么区别？</b></p>
+      <table>
+        <tr><th style="width:120px">对比项</th><th>网页密码登录</th><th>浏览器授权（Sign in with your browser）</th></tr>
+        <tr><td><b>交给客户端</b></td><td>直接填账号 + 网站密码</td><td>密码只在 GitHub 官方网页输入，客户端拿不到；授权后只发回一个 Token</td></tr>
+        <tr><td><b>登录发生在哪</b></td><td>客户端自己的小弹窗里</td><td>跳转到浏览器里的 GitHub 官方页面完成</td></tr>
+        <tr><td><b>客户端存什么</b></td><td>早年做法：存你的密码</td><td>一个单独的 Token，存在本机凭据管理器</td></tr>
+        <tr><td><b>两步验证（2FA）</b></td><td>早期命令行走不通</td><td>正常在浏览器里完成</td></tr>
+        <tr><td><b>现在能否使用</b></td><td>GitHub 2021 年起，命令行 / Git 推送已不再接受网页密码</td><td>本教程走的就是这条，当前主流方式</td></tr>
+      </table>
+      <ul class="dots">
+        <li><b>浏览器授权 ≠ 把浏览器账号交给 Git。</b> 它只在这一次跳转里完成「点同意」；授权结束后浏览器和客户端就脱钩了，客户端手里只留那把 Token。</li>
+      </ul>
+      <p><b>两点补充：</b></p>
+      <ul class="dots">
+        <li>这里填的 Email 必须是 GitHub 账号里已验证的那个（见第 3 步原因行），否则提交挂不到你头上。</li>
+        <li>Token 还有一种拿法：自己去网页手动生成 Personal Access Token，用于命令行、服务器这类没有浏览器的环境；本教程不用手动建。</li>
+      </ul>
+      <div class="card-close"><button type="button">收起卡片</button></div>
+    </div>
+    <div class="side-card" id="card-config">
+      <h4>Config source 四个选项分别做什么？</h4>
+      <p>说的是这份身份配置「写到哪一层、管多大范围」：</p>
+      <table>
+        <tr><th style="width:110px">选项</th><th style="width:210px">写到哪里</th><th style="width:200px">生效范围</th><th>什么时候用</th></tr>
+        <tr><td><b>Effective</b></td><td>各层配置合并后的当前结果（只读查看）</td><td>—</td><td>核对当前实际采用的身份值，一般不在这里改</td></tr>
+        <tr><td><b>Local</b></td><td>本仓库的 <code>.git/config</code> 文件</td><td>仅当前这一个项目</td><td>只想让某个仓库用不同身份（例如另一个邮箱）时</td></tr>
+        <tr><td><b>Global</b></td><td>当前用户的用户级配置</td><td>本机当前账号的所有仓库</td><td><b>推荐</b>：只配一次，所有项目通用</td></tr>
+        <tr><td><b>System</b></td><td>系统级配置</td><td>本机所有用户</td><td>需要管理员权限，多人共用一台电脑时才考虑，一般不用</td></tr>
+      </table>
+      <p>叠加优先级：<b>Local 覆盖 Global，Global 覆盖 System</b>；Effective 就是这几层合并之后的最终生效值。</p>
+      <div class="card-close"><button type="button">收起卡片</button></div>
+    </div>
+    <figure>
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/R0n4bNlBCojKu2xTqwbc3C7tnwf" alt="TortoiseGit Settings Git 身份配置">
+      <figcaption>Settings → Git：<b>① 选 Global</b> → <b>② 填 Name 和 Email</b>（Signing key ID 留空）</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ===== 视图：第4步 ===== -->
+<section id="s4">
+  <h2><span class="no">4</span>Commit：把项目的当前状态完整存档（只在本地）</h2>
+  <p class="lead">初始化只是让 Git「就位」，文件还没有存档。Commit 才把当前所有文件记入本地历史。<span class="side-links" style="display:inline"><button class="side-link" data-card="card-archive">「存档」到底是什么意思？</button><button class="side-link" data-card="card-storage">改很多次、每次都存，会不会把硬盘撑爆？</button></span></p>
+  <div class="side-card" id="card-commit-view">
+    <h4>Commit 窗口里的文件状态和成功日志怎么看？</h4>
+    <p><b>文件列表状态列常见标记：</b></p>
+    <table>
+      <tr><th style="width:190px">状态</th><th>含义</th></tr>
+      <tr><td><b>Unknown / Unversioned</b></td><td>Git 还没纳入管理的新文件；勾选后才会被这次存档记录下来。首次上传看到它很正常。</td></tr>
+      <tr><td><b>Added</b></td><td>本次新纳入存档的文件。</td></tr>
+      <tr><td><b>Modified</b></td><td>之前已跟踪、本次有改动的文件。</td></tr>
+      <tr><td><b>Deleted</b></td><td>本次删除的文件。</td></tr>
+      <tr><td><b>Submodules</b></td><td>内嵌的其他 Git 仓库；本教程不涉及。</td></tr>
+    </table>
+    <p><b>提交成功日志怎么读？</b></p>
+    <ul class="dots">
+      <li>每行 <code>create mode 100644 文件名</code>：表示新增了一个文件；<code>100644</code> 是普通文件的权限标记，不用深究。</li>
+      <li>有多少个文件就列出多少行；最后一行绿色 <b>Success</b> 表示本地存档完成。</li>
+    </ul>
+    <div class="card-close"><button type="button">收起卡片</button></div>
+  </div>
+  <div class="side-card" id="card-archive">
+    <h4>「存档」到底是什么意思？</h4>
+    <ul class="dots">
+      <li>平时保存文件是<b>覆盖式</b>的：这几天改了很多遍，旧版本就被新版本盖掉了，想退回上一版往往做不到。</li>
+      <li>Commit 做的事，是把<b>修改到此刻的这一版</b>原样固定下来，记成一条版本记录：带上提交说明（Message）、作者和时间，标明这次收录了哪些文件。它存的是此刻的版本，<b>不是项目最初的版本</b>。</li>
+      <li>这条记录留在本地档案柜里：以后翻看历史，能看到当时文件的样子；需要时也能退回这一版。</li>
+      <li>再往后每 Commit 一次，就再固定一条新版本记录，一条条串成本地历史——Push 只负责把这些记录搬上网。</li>
+    </ul>
+    <p>另外两点容易误会：Commit <b>不会改动你的文件</b>，文件夹里该怎样还怎样，你可以接着往下写；它也不占额外的一份「工作副本」，版本数据都收在 <code>.git</code> 里。</p>
+    <div class="card-close"><button type="button">收起卡片</button></div>
+  </div>
+  <div class="side-card" id="card-storage">
+    <h4>改很多次、每次都 Commit，会不会把硬盘撑爆？存在哪里？</h4>
+    <p><b>不会。</b>直觉是「改一次存一份全文，改 100 次就 100 份」，但 Git 不是这么存的——靠<b>内容去重 + 压缩 + 增量打包</b>三层机制，纯文本项目几百次提交通常也只有几 MB 到几十 MB。</p>
+    <table>
+      <tr><th style="width:150px">环节</th><th style="width:220px">直觉（每次都存全文）</th><th>Git 实际做法</th></tr>
+      <tr><td><b>没改的文件</b></td><td>每版都重复存一遍</td><td>按<b>内容</b>存储，内容相同就是同一个对象、多版共用；10 个文件只改 1 个，只有那 1 个新增数据</td></tr>
+      <tr><td><b>提交记录本身</b></td><td>存一份完整目录</td><td>只存「目录清单 + 指向各文件的指针 + 指向上一版提交」，通常几百字节</td></tr>
+      <tr><td><b>文件内容</b></td><td>原样堆着</td><td>先做 zlib 压缩再入库</td></tr>
+      <tr><td><b>多次修改</b></td><td>各自独立堆积</td><td>定期打包成 packfile，相似版本之间做<b>增量（delta）压缩</b>，只存改动部分</td></tr>
+    </table>
+    <p><b>存在哪里：</b>就在项目文件夹里那个隐藏的 <code>.git</code> 目录下面——<code>.git/objects/</code> 是版本数据的「档案柜」，日常占用主要是 <code>.git/objects/pack/</code> 里打包后的合并档案；你写的 HTML、JS 等工作文件在 <code>.git</code> <b>外面</b>，两者互不干扰。</p>
+    <p><b>什么情况下才会真的变庞大：</b></p>
+    <table>
+      <tr><th style="width:290px">情况</th><th>为什么</th></tr>
+      <tr><td>提交了大二进制文件（视频、PSD、安装包、zip）</td><td>二进制几乎无法有效增量压缩，每次近似全量保存</td></tr>
+      <tr><td>提交了依赖包、构建产物（如 <code>node_modules</code>、<code>dist</code>）</td><td>文件数量巨大且频繁变动，历史迅速膨胀</td></tr>
+      <tr><td>曾经提交过、后来删掉的大文件</td><td>删掉只是新增一次「删除」记录，<b>旧内容仍留在历史里</b>，体积不会回落</td></tr>
+    </table>
+    <p><b>防护办法：</b>建仓库时就配好 <code>.gitignore</code>，依赖包、临时文件、大素材别交给 Git；真要管大文件，得上 Git LFS。</p>
+    <p><b>想核对实际占用：</b>右键 → Open Git Bash here，执行 <code>git count-objects -vH</code>，看 <code>size-pack</code> 就是打包后的实际体积。</p>
+    <p><b>一句话记住：</b>Git 按内容存储、压缩、增量打包，文本项目随便 Commit；怕体积的永远是「塞进去的大文件」，不是「提交的次数」。</p>
+    <div class="card-close"><button type="button">收起卡片</button></div>
+  </div>
+  <div class="card">
+    <div class="opr">
+      <div class="row do"><b class="tag">操作</b><div>
+        <ol class="steps">
+          <li>在文件夹空白处右键 → <b>Git Commit -&gt; "master"...</b>。</li>
+          <li><span class="badge">1</span> 最上方 <b>Message</b> 框里 net 一句提交说明，如「初始化项目：首次上传全部文件」。<b>必填</b>，不填不能提交。<span class="side-links" style="display:inline"><button class="side-link" data-card="card-message">提交说明到底写什么？</button></span></li>
+          <li><span class="badge">2</span> 文件列表上方 Check 一行点 <b>All</b>，把全部文件勾上（新文件默认不勾，状态显示 Unknown 是正常的）。<span class="side-links" style="display:inline"><button class="side-link" data-card="card-commit-view">文件状态和成功日志怎么看？</button></span></li>
+          <li><span class="badge">3</span> 勾选后右下角 <b>Commit</b> 按钮由灰变亮，点它。</li>
+        </ol>
+      </div></div>
+      <div class="row why"><b class="tag">原因</b><div>Message 是这份存档的「标签」，将来回看历史全靠它认；勾选文件是告诉 Git 这次存档要收录哪些文件——首次上传当然全选。</div></div>
+      <div class="row res"><b class="tag">结果</b><div>进度条走完，日志出现一排 <code>create mode 100644 ...</code>，最后一行绿色 <b>Success</b>。此时存档<b>只存在本地</b>，GitHub 上还什么都没有。</div></div>
+    </div>
+    <div class="side-card" id="card-message">
+      <h4>提交说明（Message）到底写什么？</h4>
+      <p>先说清分工：<b>「改了哪些文件、每个文件长什么样」Git 自己会记</b>，不用你写；Message 要写的是 Git 猜不出来的东西——<b>这次改了哪一件事、为什么改</b>。</p>
+      <table>
+        <tr><th style="width:240px">内容</th><th style="width:150px">谁负责记</th><th>说明</th></tr>
+        <tr><td>改了哪些文件、内容是什么</td><td>Git <b>自动</b>记</td><td>提交对象里带着目录清单和文件内容，你不需要自己抄录或描述</td></tr>
+        <tr><td>这次改了哪<b>一件事</b>、为什么改</td><td><b>你写 Message</b></td><td>Git 猜不出意图，只能靠人写；点到具体对象即可，<b>不用逐个列文件</b></td></tr>
+        <tr><td>作者、时间</td><td>Git 自动记</td><td>取自第 3 步配的身份</td></tr>
+      </table>
+      <p><b>它有三个实际用途：</b></p>
+      <ul class="dots">
+        <li><b>回看历史：</b>GitHub 提交列表、TortoiseGit 的 Log 窗口每条都显示 Message，靠它快速定位「那次改公式是哪一版」。</li>
+        <li><b>退回旧版本：</b>想回退时得先找到目标版本，Message 是唯一的指路牌。</li>
+        <li><b>协作与追溯：</b>别人看你推上去的东西，先读 Message；出问题时也从这里开始查。</li>
+      </ul>
+      <p><b>怎么写：一张表看四档</b>。原则是<b>写「对象」、不写「文件清单」</b>——说清「改了哪件事」，而不是「动了哪些文件」：</p>
+      <table>
+        <tr><th style="width:330px">写法</th><th style="width:120px">属于</th><th>评价</th></tr>
+        <tr><td><code>update</code>、<code>修改</code>、<code>1</code></td><td>什么都没说</td><td>等于没写：十条记录十条一样，历史形同废纸</td></tr>
+        <tr><td><code>修改了 index.html、style.css、app.js 三个文件</code></td><td>逐文件清单</td><td>没用：文件清单 Git 自己列得比你还全，Log 窗口点开就是</td></tr>
+        <tr><td><code>修正第 3 章公式</code></td><td>点到对象</td><td>合格：说清了改哪件事</td></tr>
+        <tr><td><code>修正第 3 章公式：AUC 改为 PR-AUC，补交叉验证说明</code></td><td>对象 + 意图</td><td>最好：一句话知道改了什么、改成什么、为什么</td></tr>
+      </table>
+      <p>补一句边界：如果这件事刚好落在一个文件上（比如入口页 <code>index.html</code>），顺带点名更有用；如果一件事牵涉七八个文件，就只写这件事，别列文件。</p>
+      <p><b>两个配套习惯，比在 Message 里列清单更管用：</b></p>
+      <ul class="dots">
+        <li><b>一次 Commit 只做一件事</b>：既改公式又调配色就拆成两次提交，Message 自然一句话说清，日后回退也精准。</li>
+        <li><b>结构变动要点名</b>：重命名、移动目录、批量迁移影响面大，值得写清「把 assets 目录整体移到 vendor 下」。</li>
+      </ul>
+      <p>习惯做法：<b>一行主题，动词开头、简短</b>；改动复杂时空一行再写正文。团队协作还有 Conventional Commits 规范（<code>feat:</code> / <code>fix:</code> / <code>docs:</code> 前缀），个人项目不必强求。</p>
+      <p><b>三条边界：</b>① <b>必填</b>，空着 Commit 按钮点不动；② 只是文字备注，<b>写错不影响提交内容</b>，代价是可读性；③ 写错了只能改最近一次（窗口里的 <b>Amend Last Commit</b>），更早的要改写历史，初学者不建议碰。</p>
+      <div class="card-close"><button type="button">收起卡片</button></div>
+    </div>
+    <figure class="mid">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GugkbIWSio621nxGTxRcy1P7n6d" alt="Commit 窗口">
+      <figcaption>Commit 窗口三步：<b>① 填 Message</b> → <b>② 点 All 勾选全部文件</b> → <b>③ 点 Commit</b>（勾选前按钮是灰的）</figcaption>
+    </figure>
+    <figure class="mid">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GscNbigEXo7SJCxgDnXcwtXwnje" alt="Commit 成功">
+      <figcaption>提交成功：<b>① Success</b> 表示本地存档完成；<b>② Push...</b> 按钮可以直接进入推送（也可关掉窗口按第 5–6 步走）</figcaption>
+    </figure>
+    <div class="note"><b>注意：</b>首次推送前建议先完成第 5 步配置 origin，再 Push；直接点这里的 Push 也行，但窗口里要手动选对远程，新手容易填错（见「常见坑」第 2 条）。</div>
+  </div>
+</section>
+
+<!-- ===== 视图：第5步 ===== -->
+<section id="s5">
+  <h2><span class="no">5</span>配置 Remote：把 GitHub 地址存成 origin</h2>
+  <p class="lead">本地仓库还不知道要传到哪里去。这一步把第 1 步复制的网址登记进来，起名 origin。</p>
+  <div class="card">
+    <div class="opr">
+      <div class="row do"><b class="tag">操作</b><div>
+        <ol class="steps">
+          <li>右键 → <b>TortoiseGit → Settings</b>，左侧选 <b>Git → Remote</b>。</li>
+          <li><span class="badge">1</span> Remote 名填 <code>origin</code>。</li>
+          <li><span class="badge">2</span> URL 填<b>完整地址</b>：<code>https://github.com/你的用户名/my-project.git</code>。<br>这个地址就是第 1 步建仓成功后复制的那一条。<b>没复制、或已经找不到了，现在就补：</b>浏览器打开这个仓库 → 点绿色 <b>Code</b> 按钮 → 弹窗顶部选 <b>HTTPS</b> → 点地址右侧的复制图标，再粘到这里。</li>
+          <li><span class="badge">3</span> 点 <b>Add New/Save</b>，左侧列表出现 origin，再点「确定」。</li>
+        </ol>
+      </div></div>
+      <div class="row why"><b class="tag">原因</b><div>origin 只是个别名，像通讯录联系人：以后推送只需说「传给 origin」，不用每次敲一长串网址。名字可以随便起，但业界习惯用 origin，教程和报错信息也都默认它。</div></div>
+      <div class="row res"><b class="tag">结果</b><div>Remote 列表里保存了 origin → 完整网址的对应关系。Push 窗口的 Destination 下拉里就能选到 origin 了。</div></div>
+    </div>
+    <figure class="small">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OGI3boT6gosJ2Ix171Zc1FydnNf" alt="Remote 设置页">
+      <figcaption>Remote 设置：<b>① 名字 origin</b> → <b>② URL</b> → <b>③ Add New/Save</b>。注意：截图里的 URL 缺了 <code>https://github.com/A</code> 开头，是错误示范——<b>必须粘贴完整网址</b></figcaption>
+    </figure>
+    <div class="warn"><b>避坑：</b>URL 一定要完整，以 <code>https://github.com/</code> 开头、以 <code>.git</code> 结尾。少一截就会推送失败或提示找不到仓库；也<b>不要直接把示例里的「你的用户名」「my-project」原样照抄</b>，那两处要换成你自己的账号名和仓库名。如果复制到的是 <code>git@github.com:</code> 开头那一行，那是 <b>SSH 地址</b>，新手没配密钥会直接连不上——按上面第 3 条把标签切回 <b>HTTPS</b> 重新复制。</div>
+  </div>
+</section>
+
+<!-- ===== 视图：第6步 ===== -->
+<section id="s6">
+  <h2><span class="no">6</span>Push：把 Commit 的存档原样传上 GitHub</h2>
+  <p class="lead">全教程最容易填错的一个窗口。记住一句话：<b>上面的 Remote 是「分支名」，下面的 Remote 是「仓库别名」</b>，两个不是一回事。<span class="side-links" style="display:inline"><button class="side-link" data-card="card-branch">分支、master/main 和 upstream 跟踪是什么？</button></span></p>
+  <div class="card">
+    <div class="tip"><b>先明确 Push 的职责：</b>它只负责搬运——把 Commit 已经存好的档<b>原样上传，存了什么就传什么，不多不少、一个字节不差</b>。内容完整与否，在 Commit 环节就已确定；文件夹里改了但还没 Commit 的内容，Push 不会带上去。所以顺序永远是<b>先 Commit，再 Push</b>。<span class="side-links" style="display:inline"><button class="side-link" data-card="card-push">Push 具体会传哪些内容？</button></span></div>
+    <div class="side-card" id="card-branch">
+      <h4>分支、master/main 和 upstream 跟踪是什么？</h4>
+      <ul class="dots">
+        <li><b>分支（branch）</b>：一条独立的版本记录线，主分支是默认主线。本地主分支习惯叫 <code>master</code>，新建 GitHub 仓库默认主分支叫 <code>main</code>——只是名字不同，推送时对应起来即可，不影响内容。</li>
+        <li><b>upstream / 跟踪关系</b>：把「本地 master 对应远程 origin/main」这个配对记下来。勾上 <b>Set upstream/track remote branch</b> 就是建立这个关系；建好以后 Push / Pull 不用再手动选分支和仓库。</li>
+        <li><b>Arbitrary URL（任意网址）</b>：临时手填一个网址、不登记成 origin 别名。这种方式 Git 不知道那边的分支状态，无法预览会传什么，新手最容易填错，所以 Destination → Remote 一律下拉选配好的 <code>origin</code>。</li>
+      </ul>
+      <div class="card-close"><button type="button">收起卡片</button></div>
+    </div>
+    <div class="side-card" id="card-push">
+      <h4>Push 具体会传哪些内容？</h4>
+      <ul class="dots">
+        <li>Push 搬的不只是最新一次存档，而是<b>远程还没有的整条提交链</b>——首次推送传全部历史，以后每次只补传新增的提交，GitHub 上的历史始终一条不落。</li>
+        <li>「一个字节不差」不是口头保证：Git 对每份数据做<b>哈希校验</b>，传输中任何差错都会被发现并报错，不会悄悄传错。</li>
+      </ul>
+      <div class="card-close"><button type="button">收起卡片</button></div>
+    </div>
+    <div class="opr">
+      <div class="row do"><b class="tag">操作</b><div>
+        <ol class="steps">
+          <li>右键 → <b>TortoiseGit → Push</b>（或 Commit 成功窗口点 Push...）。</li>
+          <li><span class="badge">1</span> Local：本地分支，选 <code>master</code>。</li>
+          <li><span class="badge">2</span> Remote（Ref 区域内）：<b>远程分支名</b>，net <code>main</code>（GitHub 默认分支叫 main）。</li>
+          <li><span class="badge">3</span> Destination → Remote：<b>远程仓库别名</b>，下拉选 <code>origin</code>（第 5 步配好的）。不要选 Arbitrary URL 手填网址。</li>
+          <li>勾选 <b>Set upstream/track remote branch</b>（记住对应关系，以后 Push 不用再填）。</li>
+          <li><span class="badge">4</span> 点 <b>OK</b>。</li>
+        </ol>
+      </div></div>
+      <div class="row why"><b class="tag">原因</b><div>这一窗口要回答三个问题：传「哪条本地分支」（master）→ 传到「origin 这个仓库」→ 在那边叫「什么分支」（main）。本地 master 和远程 main 名字不同完全没关系，对应上即可。</div></div>
+      <div class="row res"><b class="tag">结果</b><div>首次推送会弹出 GitHub 登录授权（见下图），完成后开始上传，日志出现 <code>[new branch] master -&gt; main</code> 和 <b>Success</b>。</div></div>
+    </div>
+    <figure class="mid">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/F6xSbZNa7oTVkPxMnTlcDEGMnmf" alt="Push 窗口">
+      <figcaption>Push 窗口四处关键：<b>① Local = master</b>；<b>② Remote = main（分支名）</b>；<b>③ Destination Remote = origin（仓库别名，截图时还没选，红色箭头指的正是它）</b>；<b>④ OK</b></figcaption>
+    </figure>
+    <h3>首次推送：登录授权</h3>
+    <p>第一次连接 GitHub 会弹出 Sign in 窗口，点 <b>Sign in with your browser</b>，浏览器里登录并点授权即可。凭证会保存在本机，<b>以后推送不再需要登录</b>。<span class="side-links" style="display:inline"><button class="side-link" data-card="card-credential">这个凭证存在本机哪里？怎么换账号？</button></span></p>
+    <figure class="small">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Cx2qboGnJotfS1xTMyqcGzS3nqh" alt="GitHub 登录授权窗口" style="max-width:420px">
+      <figcaption>点红框处 <b>Sign in with your browser</b>，去浏览器完成登录授权</figcaption>
+    </figure>
+    <h3>推送成功的标志</h3>
+    <figure class="mid">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PcKPbSVnWoQI62xIMwEc7OelnXb" alt="Push 成功日志">
+      <figcaption>两个关键标志：<b>① [new branch] master -&gt; main</b>（本地 master 成功建出远程 main）；<b>② Success</b>。同时提示已建立跟踪关系，以后 Push 一路默认即可</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ===== 视图：第7步 ===== -->
+<section id="s7">
+  <h2><span class="no">7</span>回 GitHub 网页验证</h2>
+  <div class="card">
+    <div class="opr">
+      <div class="row do"><b class="tag">操作</b><div>浏览器打开 <code>https://github.com/你的用户名/my-project</code>，刷新。</div></div>
+      <div class="row why"><b class="tag">原因</b><div>推送日志说成功还不够，眼见为实：确认文件齐全、目录结构正确，特别是 <code>vendor</code> 这类资源文件夹要完整。</div></div>
+      <div class="row res"><b class="tag">结果</b><div>页面列出全部文件；分支显示 <b>main</b>；最新提交信息正是你在 Commit 时 net 的那句话。</div></div>
+    </div>
+    <figure>
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AEhTbc5U1oqMV9xJO7vcqrshnYe" alt="GitHub 仓库文件列表">
+      <figcaption>验证两处：<b>① 分支为 main</b>；<b>② 文件列表与本地一致</b>（含 vendor 文件夹和全部 HTML/JS）。提交说明也原样显示</figcaption>
+    </figure>
+    <div class="tip"><b>到这里，基本功能已全部跑通：</b>本地文件夹 → 本地仓库 → GitHub 仓库。之后就是简单的日常循环了。</div>
+  </div>
+</section>
+
+<!-- ===== 视图：日常更新 ===== -->
+<section id="s8">
+  <h2><span class="no gray">8</span>日常更新：以后只重复两个动作</h2>
+  <p class="lead">首次配置全部完成后，以后改了文件想同步，只需要「Commit → Push」两步，几十秒搞定。<span class="side-links" style="display:inline"><button class="side-link" data-card="card-pull">Git Sync 里的 Pull 是干什么的？</button></span></p>
+  <div class="card">
+    <div class="flow">
+      <div class="f">改文件<small>写 / 改 / 删都行</small></div><div class="arr">→</div>
+      <div class="f">Git Commit<small>填 Message，勾选变化文件</small></div><div class="arr">→</div>
+      <div class="f">Push / Git Sync<small>一路默认，点 OK</small></div><div class="arr">→</div>
+      <div class="f">GitHub 已更新<small>网页刷新可见</small></div>
+    </div>
+    <figure class="small">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BNlDbKL1joNwdPxkRlschM9On0c" alt="右键菜单 Git Sync 与 Git Commit" style="max-width:340px">
+      <figcaption>日常右键菜单：<b>① Git Sync...</b>（同步窗口，内含 Push/Pull）；<b>② Git Commit -&gt; "master"...</b>（先提交再推送）</figcaption>
+    </figure>
+    <ul class="dots">
+      <li>因为首次 Push 勾了 <b>Set upstream</b>，以后 Push 窗口自动带上 master → origin/main，直接点 OK。</li>
+      <li>Message 沿第 4 步那套写法，说清这次改了哪件事即可，方便日后回溯。</li>
+      <li>只 Commit 不 Push，改动就还只在本地——<b>别忘了 Push</b>。</li>
+      <li>反过来，只改文件不 Commit，Push 也带不上它们——<b>Push 只认已提交的存档</b>。</li>
+      <li>日常 Push 只补传远程还没有的新提交，几秒就完。</li>
+    </ul>
+    <div class="side-card" id="card-pull">
+      <h4>Git Sync 窗口里的 Pull 是干什么的？</h4>
+      <ul class="dots">
+        <li><b>Pull（拉取）</b>：把远程仓库上别人或别的电脑推上去的新提交拉回本地，和本地改动合并起来。和 Push 方向正好相反——Push 是本地 → 远程，Pull 是远程 → 本地。</li>
+        <li><b>什么时候用：</b>多人协作、或同一项目在多台电脑上用时；在本地改文件前先 Pull 一下，避免两边各改各的产生冲突。</li>
+        <li><b>单人单电脑：</b>日常只 Commit → Push 即可，一般用不到 Pull。<b>Git Sync</b> 窗口只是把 Push 和 Pull 合在一个面板里，方便一键双向同步。</li>
+      </ul>
+      <div class="card-close"><button type="button">收起卡片</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 视图：常见坑 ===== -->
+<section id="s9">
+  <h2><span class="no gray">9</span>常见坑：报错了先对号入座</h2>
+
+  <div class="card">
+    <h3>坑 1：refusing to merge unrelated histories（拒绝合并无关历史）</h3>
+    <p><b>症状：</b>Push 前 Pull 时报错，或合并时冒出一堆 <code>add/add</code> 冲突。</p>
+    <p><b>原因：</b>远程仓库不是空的——建仓时勾了 README，或以前从网页上传过文件。远程有一段历史，本地 <code>git init</code> 又造了一段历史，两段历史没有共同祖先，Git 默认拒绝硬合。</p>
+    <p><b>解法（推荐）：</b>本地文件已备份的前提下，删掉远程旧仓库 → 重建<b>空仓库</b> → 本地删掉 <code>.git</code> 隐藏文件夹 → 从第 2 步重新走一遍。这是最干净、最少报错的路线。</p>
+  </div>
+
+  <div class="card">
+    <h3>坑 2：Push 窗口提示 "Don't know what will push because you enter URL"</h3>
+    <p><b>症状：</b>同步窗口一片空白，不知道会推什么。</p>
+    <p><b>原因：</b>在 Destination 里选了 <b>Arbitrary URL</b> 直接手填网址，而没有选配置好的 <b>origin</b>。手填 URL 时 Git 不知道远程分支状态，无法预览。</p>
+    <p><b>解法：</b>回到第 5 步把 origin 配好，Push 时 Destination → Remote 选 <code>origin</code>，不要手填网址。</p>
+    <figure class="mid">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IJ1rbCH2EoBVnBxlQSBc8g1onYc" alt="直接填 URL 的错误示范">
+      <figcaption>错误示范：<b>① 直接手填了 Remote URL</b>，导致 <b>② 无法预知推送内容</b>。正确做法是选 origin</figcaption>
+    </figure>
+  </div>
+
+  <div class="card">
+    <h3>坑 3：改了文件名大小写，Commit 窗口却说「没有任何变化」</h3>
+    <p><b>症状：</b>把 <code>Index.html</code> 重命名成 <code>index.html</code> 后，Commit 窗口显示 <code>No files were changed</code>、<code>0 files total</code>，Commit 按钮是灰的。</p>
+    <p><b>原因：</b>Windows 文件系统不区分大小写，Git 没把「只改大小写」当成一次改名。</p>
+    <p><b>解法：</b>右键 → <b>Open Git Bash here</b>，借一个临时名字让 Git 明确记录改名：</p>
+    <pre><code>git mv Index.html index_temp.html
+git mv index_temp.html index.html
+git status   # 应显示 renamed: Index.html -> index.html</code></pre>
+    <p>然后回 Commit 窗口按 <code>F5</code> 刷新，就能看到改名记录，正常 Commit → Push。</p>
+    <figure class="mid">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KYH6bDbvvo9ZkIxfJXpctLjGnAb" alt="Commit 窗口显示无变化">
+      <figcaption>症状截图：红框处显示「没有任何变化、0 个文件」——这不是你没改，而是 Git 没识别到大小写改名</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ===== 视图：Pages ===== -->
+<section id="s10">
+  <h2><span class="no gray">10</span>进阶附录：用 GitHub Pages 把项目变成能访问的网页</h2>
+  <p class="lead">如果项目是 HTML 页面（课件、演示、静态站点），可以让 GitHub 免费把它发布成网址，浏览器直接打开。纯文本项目可跳过本节。<span class="side-links" style="display:inline"><button class="side-link" data-card="card-pages">GitHub Pages 是怎么发布成网址的？</button></span></p>
+  <div class="card">
+    <div class="opr">
+      <div class="row do"><b class="tag">操作</b><div>
+        <ol class="steps">
+          <li>仓库页 → <b>Settings</b> → 左侧 <b>Pages</b>。</li>
+          <li><span class="badge">1</span> Source 选 <b>Deploy from a branch</b>。</li>
+          <li><span class="badge">2</span> Branch 选 <b>main</b>，目录选 <b>/ (root)</b>，点 <b>Save</b>。</li>
+          <li>等 1–5 分钟，刷新本页，出现 <b>Your site is live at ...</b> 即部署成功。</li>
+        </ol>
+      </div></div>
+      <div class="row why"><b class="tag">原因</b><div>这等于告诉 GitHub：「把 main 分支根目录的文件当网站发布」。以后每次 Push，Pages 会自动重新部署，不用再进 Settings。</div></div>
+      <div class="row res"><b class="tag">结果</b><div>得到网址 <code>https://用户名.github.io/仓库名/</code>，任何人都能访问（公开仓库时）。</div></div>
+    </div>
+    <div class="side-card" id="card-pages">
+      <h4>GitHub Pages 是怎么发布成网址的？</h4>
+      <ul class="dots">
+        <li><b>原理：</b>GitHub 提供一个静态网站服务，把仓库指定分支、指定目录里的 HTML、CSS、JS、图片直接当成网页对外提供；它不运行后端程序，也不连数据库。</li>
+        <li><b>Source 的两个选项：</b><b>Deploy from a branch</b> 是从分支目录发布，适合本教程这种「文件就在仓库里」的情况；另一个 <b>GitHub Actions</b> 是自己写构建脚本再发布，适合要先编译的项目，新手不用碰。</li>
+        <li><b>适用范围：</b>只适合纯静态页面（课件、演示、静态站点）；需要后台、数据库、登录交互的应用不能用 Pages。私有仓库的 Pages 功能也受限。</li>
+        <li><b>一个仓库一个站：</b>网址里的「仓库名」来自仓库名，改仓库名网址会跟着变，旧链接失效。</li>
+      </ul>
+      <div class="card-close"><button type="button">收起卡片</button></div>
+    </div>
+    <figure>
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CgypbNATCoQK9wxRwkNcjWn5nVh" alt="GitHub Pages 设置页">
+      <figcaption>Pages 设置：<b>① Deploy from a branch</b>；<b>② main + / (root) + Save</b>。顶部蓝条提示设置已保存</figcaption>
+    </figure>
+    <figure>
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WGhIbPMaKocmL8xHt0ucZLYGnWc" alt="Pages 部署成功">
+      <figcaption>部署成功：<b>① Your site is live at ...</b> 就是网站地址；<b>② Visit site</b> 直接打开</figcaption>
+    </figure>
+    <h3>Pages 专属坑：打开网址却是 404</h3>
+    <p><b>原因：</b>访问根网址时，Pages 只认<b>小写</b>的 <code>index.html</code> 作为首页。如果你的入口文件叫 <code>Index.html</code>（大写 I），就会 404——网页服务器对大小写敏感。</p>
+    <p><b>解法：</b>按「常见坑」第 3 条的 <code>git mv</code> 两步改名法，把入口改成小写 <code>index.html</code>，Commit → Push，等 Pages 自动重新部署后刷新即可。</p>
+    <figure>
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EMVBbIYhmozLn4xFzv1cx2RcnQe" alt="GitHub Pages 404 页面">
+      <figcaption>404 页面红框处已经把答案说出来了：根网址必须提供 <b>index.html</b>（小写）</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ===== 视图：速查表 ===== -->
+<section id="s11">
+  <h2><span class="no gray">11</span>全流程速查表（收藏备用）</h2>
+  <div class="card">
+    <table>
+      <tr><th class="c" style="width:52px">步骤</th><th style="width:220px">操作</th><th>原因</th><th>结果标志</th></tr>
+      <tr><td class="c">1</td><td>GitHub 建仓库，<b>三个勾全不勾</b></td><td>保持远程零历史，避免无关历史冲突</td><td>仓库页面无任何文件</td></tr>
+      <tr><td class="c">2</td><td>文件夹内右键 → Git Create repository here → 不勾 Bare → OK</td><td>让 Git 开始管理这个文件夹</td><td>出现隐藏 .git 文件夹</td></tr>
+      <tr><td class="c">3</td><td>Settings → Git → Global → 填 Name / Email</td><td>提交要署名，一次配置全局生效</td><td>Commit 窗口自动带作者</td></tr>
+      <tr><td class="c">4</td><td>Git Commit → 填 Message → 点 All → Commit</td><td>把当前全部文件完整存档到本地（全量，非部分）</td><td>日志出现 Success</td></tr>
+      <tr><td class="c">5</td><td>Settings → Remote → origin + 完整网址 → Add New/Save</td><td>登记远程地址，推送时按别名引用</td><td>Remote 列表出现 origin</td></tr>
+      <tr><td class="c">6</td><td>Push：Local master / Remote main / Destination origin → OK</td><td>本地分支 → 远程仓库 → 远程分支，三者对应</td><td>[new branch] master -&gt; main + Success</td></tr>
+      <tr><td class="c">7</td><td>刷新 GitHub 仓库页面</td><td>眼见为实</td><td>文件齐全、分支 main、提交说明正确</td></tr>
+      <tr><td class="c">日常</td><td>改文件 → Commit → Push</td><td>只有 Push 才真正上网</td><td>GitHub 网页可见最新改动</td></tr>
+      <tr><td class="c">可选</td><td>Settings → Pages → main / root → Save</td><td>把 HTML 项目发布成网址</td><td>Your site is live at ...（入口须为小写 index.html）</td></tr>
+    </table>
+    <div class="tip"><b>一句话记住整个流程：</b>空仓库 → 初始化 → 提交（本地存档）→ 登记 origin → 推送（真正上传）。以后日常只剩「提交 + 推送」。</div>
+  </div>
+</section>
+
+<footer>本教程截图来自真实操作过程 · 红框与序号为后期标注 · 点击任意截图可放大查看</footer>
+</div>
+
+<div id="lightbox"><img src="" alt="放大图"></div>
+<script>
+(function(){
+  var lb=document.getElementById('lightbox'),lbImg=lb.querySelector('img');
+  document.querySelectorAll('figure img').forEach(function(img){
+    img.addEventListener('click',function(){lbImg.src=img.src;lb.classList.add('show');});
+  });
+  lb.addEventListener('click',function(){lb.classList.remove('show');lbImg.src='';});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('show');});
+
+  document.querySelectorAll('.side-link').forEach(function(link){
+    link.addEventListener('click',function(){
+      var card=document.getElementById(link.dataset.card);
+      if(!card)return;
+      var willOpen=!card.classList.contains('open');
+      card.classList.toggle('open');
+      link.classList.toggle('open');
+      if(willOpen){ card.scrollIntoView({block:'start',behavior:'smooth'}); }
+      link.blur();
+    });
+  });
+  document.querySelectorAll('.card-close button').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var card=btn.closest('.side-card');
+      card.classList.remove('open');
+      var link=document.querySelector('.side-link[data-card="'+card.id+'"]');
+      if(link)link.classList.remove('open');
+      btn.blur();
+    });
+  });
+})();
+</script>
+</body>
+</html>
